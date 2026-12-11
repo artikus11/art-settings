@@ -93,14 +93,15 @@ class Repeater extends Field {
 				$normalized_row[ $field_id ] = $field_object->sanitize( $row[ $field_id ] ?? null );
 			}
 
+			// Строки, где каждое поле равно своему дефолту, отбрасываются:
+			// это шаблонная строка DOM (hidden-див data-repeater-template
+			// сабмитится вместе с формой) и «добавил-и-не-заполнил». Без этого
+			// пустые строки накапливаются в опции при каждом сохранении.
+			if ( $this->is_default_row( $normalized_row ) ) {
+				continue;
+			}
+
 			$rows[] = $normalized_row;
-		}
-
-		$rows_count = count( $rows );
-
-		while ( $rows_count < $this->min_rows ) {
-			$rows[] = $this->get_empty_row();
-			++$rows_count;
 		}
 
 		if ( null !== $this->max_rows ) {
@@ -108,6 +109,30 @@ class Repeater extends Field {
 		}
 
 		return $rows;
+	}
+
+
+	/**
+	 * Все ли поля строки равны своим дефолтам (кандидат на отбрасывание).
+	 *
+	 * @param array<string, mixed> $row Нормализованная строка.
+	 */
+	protected function is_default_row( array $row ): bool {
+
+		foreach ( $this->fields as $field_id => $field_object ) {
+			if ( ! is_object( $field_object ) || ! method_exists( $field_object, 'get_default' ) ) {
+				continue;
+			}
+
+			$default = $field_object->get_default();
+			$value   = $row[ $field_id ] ?? null;
+
+			if ( is_bool( $default ) ? (bool) $value !== $default : (string) $value !== (string) $default ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 
@@ -132,6 +157,41 @@ class Repeater extends Field {
 		] );
 
 		return (string) ob_get_clean();
+	}
+
+
+	/**
+	 * Рендерит шаблонную строку (data-repeater-template) с disabled-полями.
+	 *
+	 * Поля шаблона выключены: hidden-див шаблона сабмитится вместе с формой,
+	 * и без disabled его пустые значения уходили в POST при каждом сохранении
+	 * (накопление пустых строк в опции — см. is_default_row() в sanitize).
+	 *
+	 * @param  mixed                    $row       Значения строки (обычно пустой).
+	 * @param  int|string               $row_index Плейсхолдер '__INDEX__'.
+	 * @param  \Art\Settings\Renderers\PageRenderer $renderer Рендерер.
+	 * @return string
+	 */
+	public function render_template_row( mixed $row, mixed $row_index, PageRenderer $renderer ): string {
+
+		$this->set_renderer( $renderer );
+
+		// Временно disable-им вложенные поля на время рендера шаблона.
+		foreach ( $this->fields as $sub_field ) {
+			if ( is_object( $sub_field ) && method_exists( $sub_field, 'set_attribute' ) ) {
+				$sub_field->set_attribute( 'disabled', true );
+			}
+		}
+
+		$html = $this->render_row( $row, $row_index, $renderer );
+		// Снимаем disabled — поля нужны активными для реальных строк.
+		foreach ( $this->fields as $sub_field ) {
+			if ( is_object( $sub_field ) && method_exists( $sub_field, 'set_attribute' ) ) {
+				$sub_field->set_attribute( 'disabled', null );
+			}
+		}
+
+		return $html;
 	}
 
 

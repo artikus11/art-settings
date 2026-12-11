@@ -85,6 +85,25 @@ abstract class Field {
 
 
 	/**
+	 * Установка/снятие HTML-атрибута поля (disabled для шаблонных строк
+	 * репитера: hidden-див шаблона сабмитится вместе с формой — disabled
+	 * исключает поля шаблона из POST).
+	 */
+	public function set_attribute( string $key, mixed $value ): self {
+
+		if ( null === $value ) {
+			unset( $this->attributes[ $key ] );
+
+			return $this;
+		}
+
+		$this->attributes[ $key ] = $value;
+
+		return $this;
+	}
+
+
+	/**
 	 * Формирует HTML-строку произвольных атрибутов (placeholder, min, max, readonly)
 	 */
 	public function get_rendered_attributes( array $exclude = [ 'rows', 'cols', 'options' ] ): string {

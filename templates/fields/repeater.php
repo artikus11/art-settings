@@ -47,7 +47,7 @@ while ( $rows_count < $min_rows ) {
 	<div class="ast__repeater-template"
 		data-repeater-template
 		hidden>
-		<?php echo $field->render_row( [], '__INDEX__', $renderer ); ?>
+		<?php echo $field->render_template_row( [], '__INDEX__', $renderer ); ?>
 	</div>
 </div>
 <?php if ( ! empty( $field->get_description() ) ) : ?>

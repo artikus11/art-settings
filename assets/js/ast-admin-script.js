@@ -120,6 +120,15 @@ function _toConsumableArray(r) {
     clone.removeAttribute('hidden');
     clone.classList.remove('ast__repeater-template');
 
+    // [FIX] Снимаем disabled с клонированных полей: поля шаблона рендерятся
+    // disabled (hidden-див шаблона сабмитится вместе с формой, disabled
+    // исключает его из POST), клон становится реальной строкой — поля
+    // должны быть активными.
+    clone.querySelectorAll('[disabled]').forEach(function (el) {
+      el.disabled = false;
+      el.removeAttribute('disabled');
+    });
+
     // Замена плейсхолдера индекса на актуальный во всех name/id/for.
     [clone].concat(_toConsumableArray(clone.querySelectorAll('[name], [id], [for]'))).forEach(function (el) {
       ['name', 'id', 'for'].forEach(function (attr) {
