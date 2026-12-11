@@ -695,6 +695,22 @@ wp_enqueue_style( 'ast-dashboard-style' );
 
 ## Changelog
 
+### 2.6.0
+
+* `MenuGroup` — абстракция «группа top-level меню» (`Art\Settings\MenuGroup`). Любой плагин-член вызывает
+  `MenuGroup::create( $config )` (menu_title/menu_slug/capability/icon/position/anchor/description) и
+  `add_member( $item )` (menu_title/menu_slug/description). Первый `create()` регистрирует `admin_menu` (priority 5 —
+  до подменю членов на приоритетах 10+) и `admin_enqueue_scripts`; повторные `create()` с тем же slug — singleton
+  (хуки строго один раз). `add_section_menu()` — fail-open: нет членов — раздел не создаётся. Лендинг «Обзор» строит
+  карточки из фактических `$submenu` группы + метаданных членов; селекторы нейтральные (`menu-group-*`), стили карточек
+  — `src/scss/menu-group/_cards.scss` → пребилт `ast-dashboard-style` (либа сама подключает стиль на странице лендинга:
+  хендл из `SettingsManager::register_assets()` либо fallback-регистрация по копии либы). Реордер позиции относительно
+  якоря — `custom_menu_order`/`menu_order` (фильтры вешаются только при непустом `anchor`). Логирование нейтральное
+  `error_log` (либа не зависит от art/lib-tools): WARN/ERROR всегда, INFO/DEBUG за гейтом WP_DEBUG/фильтра
+  `art_settings_menu_group_debug`.
+* Тесты: `tests/Unit/MenuGroupTest.php` (15 тестов: singleton create(), priority-5 регистрация, fail-open, меню+«Обзор»,
+  реордер 4 кейса, карточки+метаданные, guard enqueue).
+
 ### 2.4.0
 
 * `Helpers\NoticeException` — исключение-носитель готового HTML-ответа для HTMX-колбеков

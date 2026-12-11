@@ -1,0 +1,33 @@
+/**
+ * Карточки лендинга «Обзор» группы top-level меню (Art\Settings\MenuGroup).
+ *
+ * Сетка auto-fill minmax — адаптив без media-запросов: колонки сами
+ * перестраиваются под ширину контейнера. Карточка — WP postbox:
+ * заголовок с нижней границей + внутренний блок .inside.
+ *
+ * Селекторы нейтральные (без префиксов потребителей) — каркас MenuGroup
+ * универсален. Цвета — только токены dashboard/_variables.scss.
+ */
+
+@use "../dashboard/variables" as *;
+
+.menu-group-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 16px;
+	max-width: 960px;
+}
+
+.menu-group-card {
+	margin: 0;
+
+	.inside {
+		padding: 0 12px 12px;
+	}
+}
+
+.menu-group-card-title {
+	margin: 0;
+	padding: 10px 12px;
+	border-bottom: 1px solid $wp-border;
+}

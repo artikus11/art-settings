@@ -16,6 +16,19 @@
 
 ## 2. Завершённые задачи (Текущий этап)
 
+### 2.6.0 — MenuGroup: группа top-level меню в либу (2026-12-11)
+
+* [x] **`Art\Settings\MenuGroup`** — универсальная абстракция «группа top-level меню»: фабрика `create()` (singleton на
+  menu_slug; `admin_menu` priority 5 через `has_action` guard + `admin_enqueue_scripts`), `add_member()`, fail-open
+  `add_section_menu()`, лендинг «Обзор» из фактических `$submenu` + метаданных членов, реордер после якоря через
+  `custom_menu_order`/`menu_order`. Перенос механики из skl-payment-paymentsgate-hub (HubsSection) в либу как общую
+  точку входа для набора плагинов; хаб-специфика осталась в плагине. Классы карточек нейтральные (`menu-group-*`).
+* [x] **SCSS карточек** — `src/scss/menu-group/_cards.scss` (сетка auto-fill minmax, токены dashboard-переменных),
+  подключён в entry `dashboard-style.scss` → пребилт `ast-dashboard-style`. Лендинг подключает хендл
+  `ast-dashboard-style` (через `SettingsManager::register_assets()` или fallback по копии либы).
+* [x] **Тесты** — `tests/Unit/MenuGroupTest.php`: 15 тестов контракта (singleton, priority-5, fail-open, меню+«Обзор»,
+  реордер, карточки, guard enqueue). `composer test` зелёный (72 tests).
+
 ### 2.4.0 — NoticeException: перенос паттерна HTMX-нотисов в либу (2026-10-12)
 
 * [x] **`Helpers\NoticeException`** — исключение-носитель готового HTML-ответа для HTMX-колбеков
