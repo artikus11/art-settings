@@ -695,6 +695,14 @@ wp_enqueue_style( 'ast-dashboard-style' );
 
 ## Changelog
 
+### 2.8.0
+
+* Логи: в журнал только `error` — удалены все info/debug/warn вызовы и `MenuGroup::log()`/`debug_enabled()`
+  (вместо них защищённый `error_log()` только для `create()` с пустым `menu_slug`); `HtmxHandler::error_log()`
+  (nonce/capability/unknown action) сохранён;
+* JS: удалён отладочный `logFix`/`window.astSettingsDebug` (`[FIX]` в консоли) из `src/js/admin-script.js`,
+  `assets/js/ast-admin-script*.js` пересобраны.
+
 ### 2.7.0
 
 * Repeater::sanitize(): rows where every field equals its sub-field default are now dropped 

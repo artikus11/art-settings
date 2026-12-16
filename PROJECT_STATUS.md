@@ -16,6 +16,16 @@
 
 ## 2. Завершённые задачи (Текущий этап)
 
+### 2.8.0 — логи только error (2026-12-16)
+
+* [x] **PHP-логи:** в журнал остался только `error`. Из `MenuGroup` удалены все вызовы info/debug/warn
+  и методы `log()`/`debug_enabled()` (фильтр `art_settings_menu_group_debug` больше не используется);
+  защищённый `error_log()` оставлен только для `create()` с пустым `menu_slug`.
+  `HtmxHandler::error_log()` (nonce/capability/unknown action) сохранён без изменений.
+* [x] **JS-логи:** удалён отладочный `logFix()` / `window.astSettingsDebug` (`[FIX]` в консоли) из
+  `src/js/admin-script.js`, пребилт `assets/js/ast-admin-script*.js` пересобран (`npm run build`).
+* [x] **Тесты:** `composer test` — 76 tests, 180 assertions, зелёный.
+
 ### 2.6.0 — MenuGroup: группа top-level меню в либу (2026-12-11)
 
 * [x] **`Art\Settings\MenuGroup`** — универсальная абстракция «группа top-level меню»: фабрика `create()` (singleton на

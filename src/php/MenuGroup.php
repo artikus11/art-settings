@@ -65,7 +65,7 @@ class MenuGroup {
 		$slug = (string) ( $config['menu_slug'] ?? '' );
 
 		if ( '' === $slug ) {
-			static::log( 'error', 'create: пустой menu_slug — раздел не будет создан' );
+			static::error_log( 'create: пустой menu_slug — раздел не будет создан' );
 
 			return new self( $config );
 		}
@@ -86,8 +86,6 @@ class MenuGroup {
 		if ( false === has_action( 'admin_enqueue_scripts', [ $instance, 'enqueue_overview_assets' ] ) ) {
 			add_action( 'admin_enqueue_scripts', [ $instance, 'enqueue_overview_assets' ] );
 		}
-
-		static::log( 'info', sprintf( 'create: группа "%s" зарегистрирована', $slug ) );
 
 		return $instance;
 	}
@@ -115,15 +113,11 @@ class MenuGroup {
 		$slug = (string) ( $item['menu_slug'] ?? '' );
 
 		if ( '' === $slug ) {
-			static::log( 'warn', 'add_member: член без menu_slug пропущен' );
-
 			return $this;
 		}
 
 		foreach ( $this->members as $member ) {
 			if ( ( $member['menu_slug'] ?? '' ) === $slug ) {
-				static::log( 'debug', sprintf( 'add_member: дубликат "%s" пропущен', $slug ) );
-
 				return $this;
 			}
 		}
@@ -170,8 +164,6 @@ class MenuGroup {
 	public function add_section_menu(): void {
 
 		if ( empty( $this->members ) ) {
-			static::log( 'info', 'add_section_menu: нет членов — раздел не создан' );
-
 			return;
 		}
 
@@ -197,17 +189,7 @@ class MenuGroup {
 		if ( '' !== $this->anchor ) {
 			add_filter( 'custom_menu_order', '__return_true' );
 			add_filter( 'menu_order', [ $this, 'reorder_after' ] );
-
-			static::log(
-				'debug',
-				sprintf( 'add_section_menu: реордер после якоря "%s" включён', $this->anchor )
-			);
 		}
-
-		static::log(
-			'info',
-			sprintf( 'add_section_menu: раздел "%s" создан (%d членов)', $this->menu_slug, count( $this->members ) )
-		);
 	}
 
 
@@ -227,11 +209,6 @@ class MenuGroup {
 		$section_key = array_search( $this->menu_slug, $order, true );
 
 		if ( false === $anchor_key || false === $section_key || $section_key <= $anchor_key ) {
-			static::log(
-				'debug',
-				sprintf( 'reorder_after: якорь "%s" или раздел "%s" не найдены / уже раньше — порядок не тронут', $this->anchor, $this->menu_slug )
-			);
-
 			return $order;
 		}
 
@@ -274,14 +251,7 @@ class MenuGroup {
 
 			wp_register_style( 'ast-dashboard-style', $url, [], (string) filemtime( $root . '/assets/' . $rel_path ) );
 			wp_enqueue_style( 'ast-dashboard-style' );
-
-			return;
 		}
-
-		static::log(
-			'warn',
-			'enqueue_overview_assets: ast-dashboard-style не зарегистрирован и не URL-адресуем — карточки лендинга без стилей'
-		);
 	}
 
 
@@ -380,28 +350,11 @@ class MenuGroup {
 
 
 	/**
-	 * Нейтральное логирование (либа не зависит от art/lib-tools).
-	 *
-	 * INFO/DEBUG — только при включённом дебаге (WP_DEBUG или фильтр
-	 * art_settings_menu_group_debug); WARN/ERROR — всегда.
+	 * Логирование ошибок (либа не зависит от art/lib-tools).
 	 */
-	protected static function log( string $level, string $message ): void {
+	protected static function error_log( string $message ): void {
 
-		if ( in_array( $level, [ 'info', 'debug' ], true ) && ! static::debug_enabled() ) {
-			return;
-		}
-
-		error_log( sprintf( '[MenuGroup] [%s] %s', strtoupper( $level ), $message ) );
-	}
-
-
-	protected static function debug_enabled(): bool {
-
-		if ( defined( 'WP_DEBUG' ) ) {
-			return (bool) constant( 'WP_DEBUG' );
-		}
-
-		return (bool) apply_filters( 'art_settings_menu_group_debug', false );
+		error_log( sprintf( '[MenuGroup] [ERROR] %s', $message ) );
 	}
 
 

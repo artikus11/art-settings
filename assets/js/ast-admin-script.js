@@ -53,12 +53,6 @@ function _toConsumableArray(r) {
   'use strict';
 
   var INDEX_PLACEHOLDER = '__INDEX__';
-  var DEBUG_FIX = Boolean(window.astSettingsDebug);
-  function logFix(message, data) {
-    if (DEBUG_FIX && window.console) {
-      window.console.log('[FIX]', message, data);
-    }
-  }
 
   /**
    * Экспонирует текущий индекс строки в name/id/for атрибутах вложенных полей.
@@ -140,10 +134,6 @@ function _toConsumableArray(r) {
     });
     container.querySelector('[data-repeater-rows]').appendChild(clone);
     renumberRows(container, fieldId);
-    logFix('Repeater row added', {
-      fieldId: fieldId,
-      rowIndex: currentRows
-    });
   }
 
   /**
@@ -160,9 +150,6 @@ function _toConsumableArray(r) {
     }
     row.remove();
     renumberRows(container, fieldId);
-    logFix('Repeater row removed', {
-      fieldId: fieldId
-    });
   }
   function initRepeaters() {
     document.addEventListener('click', function (event) {

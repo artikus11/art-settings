@@ -6,13 +6,6 @@
 	'use strict';
 
 	const INDEX_PLACEHOLDER = '__INDEX__';
-	const DEBUG_FIX = Boolean( window.astSettingsDebug );
-
-	function logFix( message, data ) {
-		if ( DEBUG_FIX && window.console ) {
-			window.console.log( '[FIX]', message, data );
-		}
-	}
 
 	/**
 	 * Экспонирует текущий индекс строки в name/id/for атрибутах вложенных полей.
@@ -104,7 +97,6 @@
 
 		container.querySelector( '[data-repeater-rows]' ).appendChild( clone );
 		renumberRows( container, fieldId );
-		logFix( 'Repeater row added', { fieldId, rowIndex: currentRows } );
 	}
 
 	/**
@@ -125,7 +117,6 @@
 
 		row.remove();
 		renumberRows( container, fieldId );
-		logFix( 'Repeater row removed', { fieldId } );
 	}
 
 	function initRepeaters() {
