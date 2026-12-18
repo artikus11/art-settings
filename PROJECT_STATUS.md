@@ -16,6 +16,44 @@
 
 ## 2. Завершённые задачи (Текущий этап)
 
+### 2.9.0 — Transfer: импорт/экспорт настроек (2026-12-18)
+
+* [x] **Opt-in вкладка «Экспорт/Импорт»:** `'transfer' => true` в конфиге настроек (`SettingsManager::is_transfer_enabled()`),
+  слаг плагина `'plugin'` (`get_plugin_slug()`), список исключений `'transfer_exclude'`. Шаблон `templates/transfer.php`,
+  рендер `Art\Settings\Transfer\TransferTab`.
+* [x] **Формат и валидация:** JSON-конверт `art-settings-transfer` v1 (`TransferSchema`: `schema`/`version`/`option_key`/
+  `plugin`/`plugin_version`/`exported_at`/`fields`, `decode()`, `validate_target()`, лимит файла 1 МБ,
+  `BACKUP_SUFFIX = '_ast_transfer_backup'`, `PREVIEW_TTL = 1800`); белый список переносимых полей
+  `TransferFieldCatalog` (без `Button`, sensitive и excluded); строгая проверка `TransferValidator` (неизвестные/
+  sensitive/excluded ключи — warning + игнор, невалидное значение переносимого поля — блокировка всего импорта).
+* [x] **Признак секретности:** `Field::$sensitive` (`'sensitive' => true` в аргументах, `is_sensitive()`);
+  `Repeater::has_sensitive_subfield()`/`is_sensitive_tree()` — Repeater с любым sensitive-подполем исключается
+  из Transfer целиком.
+* [x] **Экспорт/применение/откат:** `TransferExporter` (`export_array()`/`export_json()`); `TransferApplier`
+  (кандидат merge/replace, diff, transient-предпросмотр, один `repository->update()` + `clear_cache()`, бэкап опции
+  в `{option_key}_ast_transfer_backup` перед `replace`, `rollback()`, `backup_info()`); `TransferPreviewStore`
+  (`ast_transfer_preview_<32hex>`, привязка к `user_id`/`option_key`/режиму, TTL 30 мин); headless-фасад
+  `TransferService` (`export_json()`, `preview_from_json()`, `apply()`, `discard_preview()`, `rollback()`,
+  `backup_info()`).
+* [x] **Админка:** `TransferAdmin` — admin-post-обработчики `art_settings_transfer_{export,preview,apply,rollback}`
+  с capability из `menu.capability`, nonce с `option_key` в action, проверкой `option_key` POST и загрузкой через
+  `$_FILES` (1 МБ, в `uploads` не сохраняется).
+* [x] **Логирование:** `TransferLogger` — префикс `[art-settings][transfer]`, `debug/info/warning` только при
+  `WP_DEBUG`, `error` — всегда, фильтр `art_settings_transfer_log_enabled`, контекст без значений полей/секретов;
+  writer/filter инъекцируются в тестах.
+* [x] **Стили:** блок `src/scss/blocks/_transfer.scss` (классы `ast__transfer*`, diff-таблица), пребилт
+  `ast-dashboard-style` пересобран.
+* [x] **Тесты:** `tests/Unit/Transfer/*` (Schema, FieldCatalog, Validator, Exporter, PreviewStore, Applier,
+  Service, Logger, Admin, Tab) + `FieldSensitiveTest`, `SettingsManagerTransferTest` — 224 теста / 954 ассерта.
+* [x] **Первый потребитель:** `skl-wallet` (`'plugin' => 'skl-wallet'`, `'transfer' => true`) + WP-CLI
+  `wp sklw settings export|import [--output|--replace|--dry-run|--yes]`.
+* [x] **Docs:** README — раздел «Импорт/экспорт настроек (Transfer)» + changelog `Unreleased`; README восстановлен
+  в UTF-8 (кириллица была повреждена в коммите `4779afd`).
+* [ ] **Открытые вопросы:**
+  - разметить `'sensitive' => true` на секретных полях в плагинах сети (ключи API, токены, пароли) при подключении
+    Transfer;
+  - sensitive-подполя Repeater — решено исключением всего Repeater целиком (частичной фильтрации нет).
+
 ### 2.8.0 — логи только error (2026-12-16)
 
 * [x] **PHP-логи:** в журнал остался только `error`. Из `MenuGroup` удалены все вызовы info/debug/warn
