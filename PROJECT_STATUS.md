@@ -16,6 +16,12 @@
 
 ## 2. Завершённые задачи (Текущий этап)
 
+### 2.9.1 — Fix: formnovalidate для кнопок без файла (2026-12-18)
+
+* [x] **Fix:** `templates/transfer.php` — кнопки экспорта, применения импорта и отката получили `formnovalidate`;
+  `required` на `transfer_file` в общей форме больше не блокирует их сабмит. Тест
+  `TransferTabTest::test_export_apply_and_rollback_buttons_use_formnovalidate`.
+
 ### 2.9.0 — Transfer: импорт/экспорт настроек (2026-12-18)
 
 * [x] **Opt-in вкладка «Экспорт/Импорт»:** `'transfer' => true` в конфиге настроек (`SettingsManager::is_transfer_enabled()`),
