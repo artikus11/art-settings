@@ -77,7 +77,8 @@ $preview = $preview ?? null;
 					name="action"
 					value="<?php echo esc_attr( $actions['export'] ); ?>"
 					formaction="<?php echo esc_url( $admin_post_url ); ?>"
-					formmethod="post">
+					formmethod="post"
+					formnovalidate>
 				Экспорт настроек (JSON)
 			</button>
 		</p>
@@ -199,6 +200,7 @@ $preview = $preview ?? null;
 						value="<?php echo esc_attr( $actions['apply'] ); ?>"
 						formaction="<?php echo esc_url( $admin_post_url ); ?>"
 						formmethod="post"
+						formnovalidate
 						onclick="return confirm('Применить импорт настроек? Текущие переносимые поля будут изменены.');">
 					Применить импорт
 				</button>
@@ -231,6 +233,7 @@ $preview = $preview ?? null;
 						value="<?php echo esc_attr( $actions['rollback'] ); ?>"
 						formaction="<?php echo esc_url( $admin_post_url ); ?>"
 						formmethod="post"
+						formnovalidate
 						onclick="return confirm('Откатить настройки к состоянию до последнего replace?');">
 					Откатить последний replace
 				</button>

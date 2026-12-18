@@ -309,6 +309,52 @@ class TransferTabTest extends TestCase {
 	}
 
 
+	public function test_export_apply_and_rollback_buttons_use_formnovalidate(): void {
+
+		$preview = $this->make_preview( [ 'limit' => 15 ], 'merge' );
+
+		$this->assertTrue( $preview['ok'] );
+
+		$_GET['ast_transfer_preview'] = $preview['preview_id'];
+		$with_preview                 = $this->render();
+
+		// Поле transfer_file с required живёт в общей внешней форме: без
+		// formnovalidate браузер блокирует сабмит экспорта и применения.
+		$this->assertMatchesRegularExpression(
+			'/<button[^>]*value="' . preg_quote( TransferAdmin::ACTION_EXPORT, '/' ) . '"[^>]*formnovalidate/',
+			$with_preview
+		);
+		$this->assertMatchesRegularExpression(
+			'/<button[^>]*value="' . preg_quote( TransferAdmin::ACTION_APPLY, '/' ) . '"[^>]*formnovalidate/',
+			$with_preview
+		);
+		$this->assertMatchesRegularExpression(
+			'/<input[^>]*name="transfer_file"[^>]*required/',
+			$with_preview
+		);
+		// Кнопка предпросмотра обязана валидировать файл: required не обходим.
+		$this->assertDoesNotMatchRegularExpression(
+			'/<button[^>]*value="' . preg_quote( TransferAdmin::ACTION_PREVIEW, '/' ) . '"[^>]*formnovalidate/',
+			$with_preview
+		);
+
+		unset( $_GET['ast_transfer_preview'] );
+
+		// Replace создаёт слот бэкапа — появляется кнопка отката.
+		$replace = $this->make_preview( [ 'limit' => 16 ], 'replace' );
+
+		$this->assertTrue( $replace['ok'] );
+		$this->assertTrue( $this->service->apply( $replace['preview_id'], 7 )['ok'] );
+
+		$with_backup = $this->render();
+
+		$this->assertMatchesRegularExpression(
+			'/<button[^>]*value="' . preg_quote( TransferAdmin::ACTION_ROLLBACK, '/' ) . '"[^>]*formnovalidate/',
+			$with_backup
+		);
+	}
+
+
 	public function test_render_shows_only_field_ids_for_excluded_and_sensitive(): void {
 
 		$html = $this->render();
