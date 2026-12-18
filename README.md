@@ -814,6 +814,18 @@ $manager->init();
 
 ## Changelog
 
+### 2.10.0
+
+* **HTMX — capability на колбек:** записи карты `htmx_callbacks` / фильтра `art_settings_htmx_callbacks` могут быть
+  либо plain `callable` (capability из `menu.capability`, как раньше), либо дескриптором
+  `['callback' => callable, 'capability' => string]` с собственной capability колбека (`capability` опциональна,
+  по умолчанию — базовая). Поток `HtmxHandler::handle()`: nonce → resolve колбека → capability колбека → вызов;
+  неизвестный action у пользователя без базовой capability — 403 (не раскрываем существование actions), у админа —
+  400. Обратная совместимость: все существующие подписчики с plain callable работают без изменений.
+* **Тесты:** 7 новых кейсов `HtmxHandlerTest` (дескриптор с собственной capability при denied menu.cap, отказ
+  дескриптора 403, наследование базовой capability, plain callable не-админу 403, unknown action не-админу 403,
+  дескриптор из фильтра, merge дескриптор+plain) — 232 теста / 988 ассертов.
+
 ### 2.9.1
 
 * **Fix:** `formnovalidate` на кнопках «Экспорт настроек (JSON)», «Применить импорт» и «Откатить последний

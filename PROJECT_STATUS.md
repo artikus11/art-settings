@@ -16,6 +16,22 @@
 
 ## 2. Завершённые задачи (Текущий этап)
 
+### 2.10.0 — HTMX: capability на колбек (2026-12-18)
+
+* [x] **Per-callback capability:** записи карты `htmx_callbacks` / фильтра `art_settings_htmx_callbacks` —
+  plain `callable` (capability из `menu.capability`) или дескриптор `['callback' => callable, 'capability' => string]`
+  (`capability` опциональна, по умолчанию — базовая). `HtmxHandler::resolve_descriptor()` нормализует запись,
+  невалидная запись = «колбек не найден».
+* [x] **Поток `handle()`:** nonce → resolve колбека → capability колбека → вызов; неизвестный action при отсутствии
+  базовой capability — 403 (не раскрываем существование actions), у админа — 400; отказ в capability колбека — 403
+  с `error_log('insufficient capability')`.
+* [x] **Обратная совместимость:** все существующие подписчики (`skl-product-feed`, `skl-title-uniq`,
+  `skl-title-registry`, `skl-payment-*`, `skl-wallet`) с plain callable работают без изменений; merge-конвенция
+  фильтра не менялась.
+* [x] **Тесты:** 7 новых кейсов `HtmxHandlerTest` + helper `stub_capability_map()` — 232 теста / 988 ассертов.
+* [x] **Первый потребитель:** `skl-wallet` — HTMX-таблицы «Транзакций» (`sklw_admin_tx`/`sklw_admin_legacy_tx`)
+  получают capability `sklw_read_wallet` (кейс shop_manager).
+
 ### 2.9.1 — Fix: formnovalidate для кнопок без файла (2026-12-18)
 
 * [x] **Fix:** `templates/transfer.php` — кнопки экспорта, применения импорта и отката получили `formnovalidate`;
