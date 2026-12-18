@@ -43,6 +43,10 @@ class SettingsManager {
 			$handler = new \Art\Settings\Services\HtmxHandler( $this->config );
 			$handler->register();
 		}
+
+		if ( $this->is_transfer_enabled() ) {
+			( new \Art\Settings\Transfer\TransferAdmin( $this ) )->register();
+		}
 	}
 
 
@@ -749,7 +753,8 @@ class SettingsManager {
 	 */
 	public function render_transfer_section( array $section, array $saved_data, ?PageRenderer $renderer = null ): void {
 
-		// TODO (Task 9): рендер вкладки через TransferTab и templates/transfer.php.
+		$tab = new \Art\Settings\Transfer\TransferTab( $this );
+		$tab->render( $renderer ?? $this->renderer );
 	}
 
 

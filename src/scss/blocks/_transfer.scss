@@ -1,0 +1,59 @@
+.ast__transfer {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25em;
+
+	&-section {
+		padding: 1em 1.5em;
+		background: #fff;
+	}
+
+	&-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 12px;
+	}
+
+	&-diff {
+		margin: 12px 0;
+		border-collapse: collapse;
+
+		th,
+		td {
+			vertical-align: top;
+			word-break: break-word;
+		}
+
+		&-id {
+			margin-left: 6px;
+			font-size: 11px;
+			color: #646970;
+		}
+
+		&-row.is-changed {
+			.ast__transfer-diff-new {
+				font-weight: 600;
+			}
+		}
+	}
+
+	&-diff-old {
+		color: #646970;
+	}
+
+	&-diff-new {
+		color: #1e7e34;
+	}
+
+	&-warnings {
+		margin: 12px 0;
+		padding: 8px 12px;
+		background: #fcf9e8;
+		border-left: 4px solid #dba617;
+
+		ul {
+			margin: 4px 0 0 1.2em;
+		}
+	}
+}
