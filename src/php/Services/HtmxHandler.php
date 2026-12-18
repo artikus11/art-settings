@@ -24,6 +24,12 @@ class HtmxHandler {
 
 	/**
 	 * Точка входа admin-ajax: nonce, capability, диспатч колбека.
+	 *
+	 * Поток: nonce → resolve колбека → capability колбека → вызов.
+	 * Колбек может быть plain callable (capability из menu.capability)
+	 * или дескриптором ['callback' => callable, 'capability' => string].
+	 * Неизвестный action: у пользователя без базовой capability — 403
+	 * (не раскрываем существование actions), у админа — 400.
 	 */
 	public function handle(): void {
 
@@ -40,25 +46,34 @@ class HtmxHandler {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce проверен выше.
 		$action = sanitize_key( wp_unslash( $_POST['ast_action'] ?? '' ) );
 
-		if ( ! current_user_can( $this->config['menu']['capability'] ?? 'manage_options' ) ) {
-			$this->error_log( 'insufficient capability' );
-			wp_send_json_error( [ 'message' => 'Forbidden.' ], 403 );
+		$base_capability = (string) ( $this->config['menu']['capability'] ?? 'manage_options' );
 
-			return;
-		}
+		$descriptor = $this->resolve_descriptor( $action );
 
-		$callback = $this->resolve_callback( $action );
+		if ( null === $descriptor ) {
+			if ( ! current_user_can( $base_capability ) ) {
+				$this->error_log( 'insufficient capability' );
+				wp_send_json_error( [ 'message' => 'Forbidden.' ], 403 );
 
-		if ( null === $callback ) {
+				return;
+			}
+
 			$this->error_log( sprintf( 'callback not found action=%s', $action ) );
 			wp_send_json_error( [ 'message' => sprintf( 'Unknown action: %s', $action ) ], 400 );
 
 			return;
 		}
 
+		if ( ! current_user_can( $descriptor['capability'] ) ) {
+			$this->error_log( 'insufficient capability' );
+			wp_send_json_error( [ 'message' => 'Forbidden.' ], 403 );
+
+			return;
+		}
+
 		$args = $this->resolve_args();
 
-		$result = call_user_func( $callback, $args );
+		$result = call_user_func( $descriptor['callback'], $args );
 
 		wp_send_json_success( [ 'result' => $result ] );
 	}
@@ -72,6 +87,8 @@ class HtmxHandler {
 
 	/**
 	 * Ищет колбек: сначала в конфиге, затем через фильтр art_settings_htmx_callbacks.
+	 *
+	 * @return callable|array{callback: callable, capability?: string}|null
 	 */
 	protected function resolve_callback( string $action ): mixed {
 
@@ -88,6 +105,46 @@ class HtmxHandler {
 
 
 	/**
+	 * Нормализует запись карты колбеков в дескриптор.
+	 *
+	 * Поддерживаются два формата:
+	 *  - plain callable — capability из menu.capability (обратная совместимость);
+	 *  - дескриптор ['callback' => callable, 'capability' => string] — собственная
+	 *    capability колбека (capability опциональна, по умолчанию базовая).
+	 *
+	 * Невалидная запись (не callable и не дескриптор с callable) → null:
+	 * обрабатывается как «колбек не найден».
+	 *
+	 * @return array{callback: callable, capability: string}|null
+	 */
+	protected function resolve_descriptor( string $action ): ?array {
+
+		$entry   = $this->resolve_callback( $action );
+		$default = (string) ( $this->config['menu']['capability'] ?? 'manage_options' );
+
+		if ( is_callable( $entry ) ) {
+			return [
+				'callback'   => $entry,
+				'capability' => $default,
+			];
+		}
+
+		if ( is_array( $entry ) && isset( $entry['callback'] ) && is_callable( $entry['callback'] ) ) {
+			$capability = isset( $entry['capability'] ) && is_string( $entry['capability'] ) && '' !== $entry['capability']
+				? $entry['capability']
+				: $default;
+
+			return [
+				'callback'   => $entry['callback'],
+				'capability' => $capability,
+			];
+		}
+
+		return null;
+	}
+
+
+	/**
 	 * Карта колбеков всех плагинов сети через фильтр art_settings_htmx_callbacks.
 	 *
 	 * Конвенция подписчика — merge: он принимает входящую карту и возвращает
@@ -95,7 +152,10 @@ class HtmxHandler {
 	 * подписчиков независимо от порядка загрузки плагинов и от того, чья копия
 	 * роутера выиграла автолоад (либа ездит в vendor каждого skl-плагина).
 	 *
-	 * @return array<string, callable>
+	 * Записи карты: plain callable или дескриптор
+	 * ['callback' => callable, 'capability' => string].
+	 *
+	 * @return array<string, callable|array{callback: callable, capability?: string}>
 	 */
 	protected function collect_callbacks(): array {
 
