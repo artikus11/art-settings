@@ -46,6 +46,83 @@ class SettingsManager {
 	}
 
 
+	public function get_config(): array {
+
+		return $this->config;
+	}
+
+
+	public function get_repository(): SettingsRepository {
+
+		return $this->repository;
+	}
+
+
+	public function get_option_key(): string {
+
+		return (string) ( $this->config['option_key'] ?? 'art_settings' );
+	}
+
+
+	/**
+	 * Вкладка «Экспорт/Импорт» подключается только opt-in флагом
+	 * 'transfer' => true в конфиге настроек плагина.
+	 */
+	public function is_transfer_enabled(): bool {
+
+		return true === ( $this->config['transfer'] ?? false );
+	}
+
+
+	/**
+	 * @return list<string>
+	 */
+	public function get_transfer_exclude(): array {
+
+		$exclude = $this->config['transfer_exclude'] ?? [];
+
+		if ( ! is_array( $exclude ) ) {
+			return [];
+		}
+
+		$ids = [];
+
+		foreach ( $exclude as $id ) {
+			if ( is_scalar( $id ) && '' !== (string) $id ) {
+				$ids[] = (string) $id;
+			}
+		}
+
+		return array_values( array_unique( $ids ) );
+	}
+
+
+	/**
+	 * Слаг плагина для конверта Transfer: из 'plugin', фолбэк —
+	 * basename каталога plugin_file/plugin_dir, иначе option_key.
+	 */
+	public function get_plugin_slug(): string {
+
+		$plugin = $this->config['plugin'] ?? '';
+
+		if ( is_string( $plugin ) && '' !== trim( $plugin ) ) {
+			return trim( $plugin );
+		}
+
+		$plugin_file = $this->config['plugin_file'] ?? '';
+		if ( is_string( $plugin_file ) && '' !== $plugin_file ) {
+			return basename( dirname( $plugin_file ) );
+		}
+
+		$plugin_dir = $this->config['plugin_dir'] ?? '';
+		if ( is_string( $plugin_dir ) && '' !== $plugin_dir ) {
+			return basename( rtrim( $plugin_dir, '/\\' ) );
+		}
+
+		return $this->get_option_key();
+	}
+
+
 	public function register_menu(): void {
 
 		$menu = $this->config['menu'] ?? [];
@@ -644,7 +721,35 @@ class SettingsManager {
 			];
 		}
 
+		if ( $this->is_transfer_enabled() && ! isset( $normalized['transfer'] ) ) {
+			$normalized['transfer'] = [
+				'label'       => 'Экспорт/Импорт',
+				'save_button' => false,
+				'sections'    => [
+					'transfer' => [
+						'title'         => 'Экспорт и импорт настроек',
+						'description'   => 'Скачайте настройки в JSON и перенесите их на другой сайт сети.',
+						'callback'      => [ $this, 'render_transfer_section' ],
+						'template_path' => '',
+					],
+				],
+			];
+		}
+
 		return $normalized;
+	}
+
+
+	/**
+	 * Callback секции вкладки «Экспорт/Импорт».
+	 *
+	 * @param array<string, mixed>                  $section     Описание секции.
+	 * @param array<string, mixed>                  $saved_data  Текущие настройки.
+	 * @param \Art\Settings\Renderers\PageRenderer|null $renderer Рендерер.
+	 */
+	public function render_transfer_section( array $section, array $saved_data, ?PageRenderer $renderer = null ): void {
+
+		// TODO (Task 9): рендер вкладки через TransferTab и templates/transfer.php.
 	}
 
 
@@ -653,7 +758,7 @@ class SettingsManager {
 	 *
 	 * @return array<string, \Art\Settings\Fields\Field>
 	 */
-	protected function get_registered_fields(): array {
+	public function get_registered_fields(): array {
 
 		$fields = [];
 

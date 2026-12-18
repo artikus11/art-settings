@@ -64,6 +64,32 @@ class Repeater extends Field {
 	}
 
 
+	/**
+	 * Есть ли среди подполей (рекурсивно, включая вложенные Repeater)
+	 * sensitive-поле: такой Repeater исключается из Transfer целиком.
+	 */
+	public function has_sensitive_subfield(): bool {
+
+		foreach ( $this->fields as $field_object ) {
+			if ( ! is_object( $field_object ) || ! method_exists( $field_object, 'is_sensitive_tree' ) ) {
+				continue;
+			}
+
+			if ( $field_object->is_sensitive_tree() ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+
+	public function is_sensitive_tree(): bool {
+
+		return $this->is_sensitive() || $this->has_sensitive_subfield();
+	}
+
+
 	public function get_template_name(): string {
 
 		return 'repeater';

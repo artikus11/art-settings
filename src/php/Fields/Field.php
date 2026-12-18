@@ -16,6 +16,14 @@ abstract class Field {
 
 	protected array $attributes = [];
 
+	/**
+	 * Признак секретного поля: такие поля исключаются из экспорта/импорта
+	 * настроек (Transfer) целиком. В HTML-атрибуты не выводится.
+	 *
+	 * @var bool
+	 */
+	protected bool $sensitive = false;
+
 	protected ?PageRenderer $renderer = null;
 
 
@@ -25,10 +33,27 @@ abstract class Field {
 		$this->default     = $args['default'] ?? null;
 		$this->description = $args['description'] ?? '';
 		$this->attributes  = $args['attributes'] ?? [];
+		$this->sensitive   = (bool) ( $args['sensitive'] ?? false );
 
-		unset( $args['label'], $args['default'], $args['description'], $args['attributes'] );
+		unset( $args['label'], $args['default'], $args['description'], $args['attributes'], $args['sensitive'] );
 
 		$this->attributes = array_merge( $args, $this->attributes );
+	}
+
+
+	public function is_sensitive(): bool {
+
+		return $this->sensitive;
+	}
+
+
+	/**
+	 * Есть ли в дереве поля sensitive-признак (базовое поле — только сам
+	 * признак; Repeater переопределяет и проверяет подполя рекурсивно).
+	 */
+	public function is_sensitive_tree(): bool {
+
+		return $this->is_sensitive();
 	}
 
 
